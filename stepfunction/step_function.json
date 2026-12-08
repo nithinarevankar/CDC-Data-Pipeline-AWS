@@ -1,0 +1,112 @@
+{
+  "Comment": "Silver layer transformations, then load. Alert only on failure",
+  "StartAt": "Parallel",
+  "States": {
+    "Parallel": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "Glue StartJobRun",
+          "States": {
+            "Glue StartJobRun": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Arguments": {
+                "JobName": "Customer_Transformation"
+              },
+              "Output": "{% {'job': 'Customer_Transformation', 'status': 'SUCCESS'} %}",
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "Next": "SNS Publish (1)"
+                }
+              ],
+              "End": true
+            },
+            "SNS Publish (1)": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Arguments": {
+                "Subject": "Glue job failed: Customer_Transformation",
+                "Message": "{% 'Customer_Transformation failed: ' & $string($states.input) %}",
+                "TopicArn": "ARN"
+              },
+              "Output": "{% {'job': 'Customer_Transformation', 'status': 'FAILED'} %}",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "Glue StartJobRun (2)",
+          "States": {
+            "Glue StartJobRun (2)": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Arguments": {
+                "JobName": "Product_Transformation"
+              },
+              "Output": "{% {'job': 'Product_Transformation', 'status': 'SUCCESS'} %}",
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "Next": "SNS Publish"
+                }
+              ],
+              "End": true
+            },
+            "SNS Publish": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Arguments": {
+                "Subject": "Glue job failed: Product_Transformation",
+                "Message": "{% 'Product_Transformation failed: ' & $string($states.input) %}",
+                "TopicArn": "ARN"
+              },
+              "Output": "{% {'job': 'Product_Transformation', 'status': 'FAILED'} %}",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "Glue StartJobRun (1)",
+          "States": {
+            "Glue StartJobRun (1)": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Arguments": {
+                "JobName": "Sales_Transformation"
+              },
+              "Output": "{% {'job': 'Sales_Transformation', 'status': 'SUCCESS'} %}",
+              "Catch": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "Next": "SNS Publish (2)"
+                }
+              ],
+              "End": true
+            },
+            "SNS Publish (2)": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::sns:publish",
+              "Arguments": {
+                "Subject": "Glue job failed: Sales_Transformation",
+                "Message": "{% 'Sales_Transformation failed: ' & $string($states.input) %}",
+                "TopicArn": "ARN"
+              },
+              "Output": "{% {'job': 'Sales_Transformation', 'status': 'FAILED'} %}",
+              "End": true
+            }
+          }
+        }
+      ],
+      "End": true
+    }
+  },
+  "QueryLanguage": "JSONata"
+}
