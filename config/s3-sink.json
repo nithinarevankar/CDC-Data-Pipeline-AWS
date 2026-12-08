@@ -1,0 +1,25 @@
+{
+  "name": "aiven-s3-sink-soh",
+  "config": {
+    "connector.class": "io.aiven.kafka.connect.s3.AivenKafkaConnectS3SinkConnector",
+    "tasks.max": "1",
+    "topics.regex": "aw\\.sales\\..*",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false",
+
+    "aws.s3.bucket.name": "cdc-s3-bronze",
+    "aws.s3.region": "ap-southeast-2",
+    "aws.access.key.id": "${env:AWS_ACCESS_KEY_ID}",
+    "aws.secret.access.key": "${env:AWS_SECRET_ACCESS_KEY}",
+    "format.output.type": "jsonl",
+    "format.output.fields": "value",
+    "file.compression.type": "gzip",
+    "file.max.records": "5000",
+    "file.name.timestamp.source": "wallclock",
+    "file.name.timestamp.timezone": "UTC",
+    "file.name.template": "changes/{{topic}}/dt={{timestamp:unit=yyyy}}-{{timestamp:unit=MM}}-{{timestamp:unit=dd}}/{{partition:padding=true}}-{{start_offset:padding=true}}.gz"
+  }
+}
